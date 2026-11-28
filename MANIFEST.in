@@ -1,0 +1,14 @@
+include README.md
+include INSTALL.md
+include CONTRIBUTING.md
+include CHANGELOG.md
+include LICENSE CITATION.cff
+include QUANTUM_CHEMISTRY_INPUTS.md
+recursive-include docs *.md *.tex
+recursive-include src/adndp/gui/assets *.png
+recursive-include tests *.py
+recursive-include tests/data *.md *.out *.log
+recursive-include tools *.py *.md
+recursive-include examples *.py *.md *.xyz *.json FCIDUMP
+prune build
+prune dist

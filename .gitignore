@@ -1,0 +1,54 @@
+# Python bytecode and environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Build and test products
+build/
+dist/
+.pytest_cache/
+.release*/
+.coverage
+htmlcov/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Quantum-chemistry inputs/outputs are large and may be confidential.
+*.out
+*.log
+*.gbw
+*.wfn
+*.wfx
+*.chk
+*.fchk
+*.cube
+*.molden
+*.mkl
+!tests/data/*.out
+!tests/data/*.log
+
+# Generated AdNDP runs
+runs/
+artifacts/
+active_space/
+visualization/
+report.md
+results.json
+workflow.json
+trace.jsonl
+bonds.csv
+history.jsonl
+
+# Generated documentation
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.pdf
+docs/*.toc

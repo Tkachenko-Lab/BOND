@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use BOND, cite this software release and the associated method paper when available."
+title: "BOND"
+type: software
+authors:
+  - name: "Tkachenko Lab"
+version: "0.1.1"
+license: MIT
+repository-code: "https://github.com/Tkachenko-Lab/BOND"

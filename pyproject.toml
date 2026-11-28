@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adndp-toolkit"
+dynamic = ["version"]
+license = {file = "LICENSE"}
+description = "AdNDP analysis and chemically informed active-space construction for ORCA, Gaussian, and Q-Chem NBO outputs."
+readme = "README.md"
+authors = [{ name = "Tkachenko Lab" }]
+requires-python = ">=3.11"
+keywords = ["AdNDP", "NBO", "quantum chemistry", "orbital localization", "active space"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = [
+  "numpy>=1.26,<3",
+]
+
+[project.urls]
+Repository = "https://github.com/Tkachenko-Lab/BOND"
+Issues = "https://github.com/Tkachenko-Lab/BOND/issues"
+
+[project.optional-dependencies]
+gui = [
+  "PySide6>=6.7,<7",
+  "pyqtgraph>=0.14,<1",
+  "PyOpenGL>=3.1.10,<4",
+]
+test = [
+  "pytest>=8,<10",
+  "PySide6>=6.7,<7",
+  "pyqtgraph>=0.14,<1",
+  "PyOpenGL>=3.1.10,<4",
+]
+dev = [
+  "pytest>=8,<10",
+  "PySide6>=6.7,<7",
+  "pyqtgraph>=0.14,<1",
+  "PyOpenGL>=3.1.10,<4",
+  "build>=1.2",
+  "twine>=5",
+]
+
+[project.scripts]
+adndp = "adndp.cli:main"
+adndp-gui = "adndp.gui.app:main"
+active-space-gui = "adndp.gui.active_space_app:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.dynamic]
+version = {attr = "adndp._version.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"adndp.gui" = ["assets/*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

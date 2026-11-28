@@ -1,0 +1,257 @@
+\section{Orthogonalization, Projection, and Complement Completion}
+
+All orbital manipulations are carried out in the NAO basis. For open-shell
+systems, every step below is applied independently in each spin channel
+\(\sigma \in \{\alpha,\beta\}\). In the restricted case, the same formulas are
+used without the spin label.
+
+\subsection{Selected Bonding Orbitals}
+
+Let the selected bonding orbitals be collected as columns of
+\begin{equation}
+  B^{(0)} = \bigl[\, b_1^{(0)}\; b_2^{(0)}\; \cdots\; b_m^{(0)} \,\bigr].
+\end{equation}
+
+The current implementation first applies a symmetric Lowdin transformation to
+the selected subspace. If
+\begin{equation}
+  S_B = \left(B^{(0)}\right)^{\mathrm T} B^{(0)}
+      = U \Lambda U^{\mathrm T},
+\end{equation}
+then the symmetrically orthogonalized set is
+\begin{equation}
+  B_{\mathrm{sym}}
+  =
+  B^{(0)} U_r \Lambda_r^{-1/2} U_r^{\mathrm T},
+\end{equation}
+where \(U_r\) and \(\Lambda_r\) contain only the eigenvectors and eigenvalues
+above the numerical rank threshold.
+
+Any residual linear dependence is then removed by a Gram-Schmidt cleanup,
+yielding
+\begin{equation}
+  B^{(\mathrm{orth})}
+  =
+  \mathrm{GS}\!\left(B_{\mathrm{sym}}\right).
+\end{equation}
+
+If direct Gram-Schmidt mode is chosen, the selected orbitals are instead
+constructed recursively as
+\begin{equation}
+  q_1 = \frac{b_1^{(0)}}{\|b_1^{(0)}\|},
+\end{equation}
+\begin{equation}
+  q_k =
+  \frac{
+    b_k^{(0)} - \sum_{j=1}^{k-1} q_j \left(q_j^{\mathrm T} b_k^{(0)}\right)
+  }{
+    \left\|
+      b_k^{(0)} - \sum_{j=1}^{k-1} q_j \left(q_j^{\mathrm T} b_k^{(0)}\right)
+    \right\|
+  }.
+\end{equation}
+
+\subsection{Occupied and Virtual Projectors}
+
+Let \(C_{\mathrm{occ}}^\sigma\) be an orthonormal basis of the canonical
+occupied subspace of the Hartree--Fock or Kohn--Sham reference in spin channel \(\sigma\). The occupied and
+virtual projectors are
+\begin{equation}
+  P_{\mathrm{occ}}^\sigma
+  =
+  C_{\mathrm{occ}}^\sigma \left(C_{\mathrm{occ}}^\sigma\right)^{\mathrm T},
+  \qquad
+  P_{\mathrm{virt}}^\sigma
+  =
+  I - P_{\mathrm{occ}}^\sigma.
+\end{equation}
+
+\subsection{Projection of Bonding Orbitals into the Occupied Space}
+
+The orthogonalized bonding set is projected into the occupied space,
+\begin{equation}
+  \widetilde{B}^\sigma
+  =
+  P_{\mathrm{occ}}^\sigma B^{(\mathrm{orth})},
+\end{equation}
+and orthonormalized once more,
+\begin{equation}
+  B^\sigma
+  =
+  \mathrm{orth}\!\left(\mathcal{N}_{\mathrm{col}}(\widetilde{B}^\sigma)\right),
+\end{equation}
+where \(\mathcal{N}_{\mathrm{col}}\) discards zero columns and normalizes each remaining column before orthogonalization.
+
+\subsection{Construction of Antibonding Guesses}
+
+For a multicenter bonding orbital \(b\) localized on \(n\) centers, let
+\(\eta_i \in \{-1,0,+1\}\) denote the user-selected phase on center \(i\), and
+let \(P_i\) be the projector onto the NAOs belonging to that center. The raw
+phased trial vector is
+\begin{equation}
+  t = \sum_{i=1}^{n} \eta_i P_i b.
+\end{equation}
+
+The bonding component is removed by projection against the normalized bonding
+orbital
+\begin{equation}
+  \hat{b} = \frac{b}{\|b\|},
+\end{equation}
+so that the antibonding guess becomes
+\begin{equation}
+  a^{(0)}
+  =
+  \frac{
+    \left(I - \hat{b}\hat{b}^{\mathrm T}\right)t
+  }{
+    \left\|
+      \left(I - \hat{b}\hat{b}^{\mathrm T}\right)t
+    \right\|
+  }.
+\end{equation}
+
+If all phase components are zero, \(\eta_i = 0\) for every center, no
+antibonding orbital is constructed from that pattern.
+
+If several nonzero alternation patterns are supplied for the same bonding
+orbital, the resulting trial vectors are collected as
+\begin{equation}
+  A^{(0)} = \bigl[\, a_1^{(0)}\; a_2^{(0)}\; \cdots \,\bigr].
+\end{equation}
+They are then orthogonalized,
+\begin{equation}
+  A^{(\mathrm{orth})}
+  =
+  \mathrm{orth}\!\left(A^{(0)}\right),
+\end{equation}
+before projection into the virtual space.
+
+\subsection{Projection of Antibonding Orbitals into the Virtual Space}
+
+The orthogonalized antibonding set is projected into the virtual space,
+\begin{equation}
+  \widetilde{A}^\sigma
+  =
+  P_{\mathrm{virt}}^\sigma A^{(\mathrm{orth})},
+\end{equation}
+and orthonormalized again,
+\begin{equation}
+  A^\sigma
+  =
+  \mathrm{orth}\!\left(\mathcal{N}_{\mathrm{col}}(\widetilde{A}^\sigma)\right),
+\end{equation}
+to yield the final active virtual antibonding orbitals.
+
+\subsection{Local Virtuals}
+
+If local shell-based virtuals are requested, their raw NAO vectors are grouped
+as columns of
+\begin{equation}
+  L^{(0)} = \bigl[\, \ell_1^{(0)}\; \ell_2^{(0)}\; \cdots \,\bigr].
+\end{equation}
+These are first orthogonalized,
+\begin{equation}
+  L^{(\mathrm{orth})}
+  =
+  \mathrm{orth}\!\left(L^{(0)}\right),
+\end{equation}
+then projected into the virtual space,
+\begin{equation}
+  \widetilde{L}^\sigma
+  =
+  P_{\mathrm{virt}}^\sigma L^{(\mathrm{orth})}.
+\end{equation}
+
+If antibonding orbitals are already present, the local virtuals are made
+orthogonal to them:
+\begin{equation}
+  L^\sigma
+  =
+  \mathrm{orth}\!\left(
+    \left(I - A^\sigma \left(A^\sigma\right)^{\mathrm T}\right)
+    \widetilde{L}^\sigma
+  \right).
+\end{equation}
+
+\subsection{Occupied Complement}
+
+Let \(Q_{\mathrm{occ}}^\sigma\) be an orthonormal basis for the full occupied
+Hartree--Fock subspace. After selecting active bonding orbitals \(B^\sigma\),
+the occupied complement is obtained as
+\begin{equation}
+  C_{\mathrm{occ,comp}}^\sigma
+  =
+  \mathrm{orth}\!\left(
+    \left(I - B^\sigma \left(B^\sigma\right)^{\mathrm T}\right)
+    Q_{\mathrm{occ}}^\sigma
+  \right).
+\end{equation}
+
+\subsection{Virtual Complement}
+
+Let the active virtual block be
+\begin{equation}
+  V_{\mathrm{act}}^\sigma
+  =
+  \bigl[\, A^\sigma \;\; L^\sigma \,\bigr].
+\end{equation}
+If \(Q_{\mathrm{virt}}^\sigma\) is an orthonormal basis of the full virtual
+space, then the virtual complement is
+\begin{equation}
+  C_{\mathrm{virt,comp}}^\sigma
+  =
+  \mathrm{orth}\!\left(
+    \left(I - V_{\mathrm{act}}^\sigma \left(V_{\mathrm{act}}^\sigma\right)^{\mathrm T}\right)
+    Q_{\mathrm{virt}}^\sigma
+  \right).
+\end{equation}
+
+\subsection{Final Orbital Set}
+
+The final projected orbital basis exported by the active-space builder is
+\begin{equation}
+  C_{\mathrm{final}}^\sigma
+  =
+  \bigl[\,
+    B^\sigma \;\;
+    A^\sigma \;\;
+    L^\sigma \;\;
+    C_{\mathrm{occ,comp}}^\sigma \;\;
+    C_{\mathrm{virt,comp}}^\sigma
+  \,\bigr].
+\end{equation}
+This basis is intended to be complete and orthonormal within each spin
+channel.
+
+\subsection{Occupations}
+
+In a closed-shell calculation, the projected Hartree--Fock density may be
+written as
+\begin{equation}
+  D = 2 P_{\mathrm{occ}}.
+\end{equation}
+The occupation of any normalized orbital \(c\) is then
+\begin{equation}
+  n(c) = c^{\mathrm T} D c.
+\end{equation}
+Thus, in the ideal projected basis,
+\begin{equation}
+  n(c) = 2
+  \quad \text{for occupied orbitals,}
+  \qquad
+  n(c) = 0
+  \quad \text{for virtual orbitals.}
+\end{equation}
+
+\subsection{Metric Note}
+
+The implementation currently treats the NAO basis as orthonormal. If a
+nontrivial overlap matrix \(S\) were required, all orthogonality and projector
+relations would need to be expressed in the \(S\)-metric. For example,
+\begin{equation}
+  P_{\mathrm{occ}}
+  =
+  C_{\mathrm{occ}}
+  \left(C_{\mathrm{occ}}^{\mathrm T} S C_{\mathrm{occ}}\right)^{-1}
+  C_{\mathrm{occ}}^{\mathrm T} S.
+\end{equation}
